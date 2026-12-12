@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- makes the page use the width of the phone instead of pretending to be a desktop.
+       needed for the responsive layout (https://developer.mozilla.org/en-US/docs/Web/HTML/Viewport_meta_tag) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mariam Barakat | Portfolio</title>
+  <meta name="description" content="Mariam Barakat's portfolio: interactive stories, films and sounds made in Communications Lab at NYU Abu Dhabi.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+  <!-- the top bar: my name (goes home) and the three main links.
+       on phones the links move to the bottom of the screen (style.css) -->
+  <!-- header and nav are page-structure tags (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/header, https://developer.mozilla.org/en-US/docs/Web/HTML/Element/nav) -->
+  <header id="top">
+    <a id="brand" href="#home">Mariam Barakat</a>
+    <!-- the radio: background music. play/pause and skip songs (script.js) -->
+    <!-- role and aria-label tell screen readers what something is (https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/group_role, https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) -->
+    <div class="radio" id="radio" role="group" aria-label="Radio">
+      <!-- the icons are inline SVG. viewBox sets the drawing's own coordinate size so it can scale (https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/viewBox) -->
+      <button id="radioPrev" aria-label="Previous song">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 4L9 12l10 8zM7 4H4v16h3z" fill="currentColor"/></svg>
+      </button>
+      <button id="radioPlay" aria-label="Play music">
+        <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+      </button>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span id="radioLabel">Radio 1/8</span>
+      <button id="radioNext" aria-label="Next song">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 4l10 8-10 8zM17 4h3v16h-3z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <nav id="nav" aria-label="Main">
+      <a href="#projects" data-nav="projects">Projects</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+  </header>
+  <!-- every "page" is a section. script.js shows one at a time (the hidden attribute keeps the others invisible)
+       (https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/hidden) -->
+  <main>
+    <!-- ============ HOME: the dark desk with the flashlight ============ -->
+    <section id="view-home" class="view" data-view="home" aria-labelledby="homeTitle">
+      <div class="desk-bg"></div>
+      <!-- the dark layer with a hole in it that follows the mouse (script.js moves it) -->
+      <div class="beam" id="beam" aria-hidden="true"></div>
+      <!-- things on the desk. -->
+      <div class="objs" id="objs">
+        <!-- secret 1: the tea cup. click it to take a sip (script.js) -->
+        <button class="obj mug" id="teacup" data-level="3" aria-label="A cup of tea. Take a sip?">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="52" cy="88" rx="46" ry="9" fill="#e8dcc4"/>
+            <ellipse cx="52" cy="86" rx="30" ry="5" fill="#cbbd9f"/>
+            <path d="M18 34h68v14a34 30 0 0 1-68 0z" fill="#f3ead4"/>
+            <path d="M86 40h6a11 11 0 0 1 0 22h-9" fill="none" stroke="#f3ead4" stroke-width="6" stroke-linecap="round"/>
+            <path d="M24 56h56" stroke="#c9a46a" stroke-width="2" opacity=".6"/>
+            <ellipse cx="52" cy="34" rx="34" ry="8" fill="#3a2316"/>
+            <ellipse class="tea" cx="52" cy="34" rx="31" ry="6.5" fill="#b9732f"/>
+            <g class="steam" fill="none" stroke="rgba(239,229,201,.5)" stroke-width="3" stroke-linecap="round">
+              <path d="M40 24c-7-7 7-9 0-18"/><path d="M56 24c-7-7 7-9 0-18"/><path d="M70 24c-6-6 6-8 0-15"/>
+            </g>
+          </svg>
+        </button>
+        <!-- secret 2: the polaroid. each click shows the next photo from assets/ (script.js) -->
+        <button class="obj snap" id="polaroid" data-shot="0" aria-label="A polaroid. Take a photo?">
+          <svg viewBox="0 0 100 120" aria-hidden="true">
+            <rect width="100" height="120" fill="#efe5c9"/>
+            <rect x="8" y="8" width="84" height="84" fill="#2b2220"/>
+            <image class="shot s0" href="assets/polaroid-1.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <image class="shot s1" href="assets/polaroid-2.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <image class="shot s2" href="assets/polaroid-3.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <image class="shot s3" href="assets/polaroid-4.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <image class="shot s4" href="assets/polaroid-5.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+            <image class="shot s5" href="assets/polaroid-6.jpg" x="8" y="8" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>
+          </svg>
+        </button>
+        <!-- the desk lamp. its glow flickers every now and then (style.css) -->
+        <div class="lamp-spot" aria-hidden="true">
+          <div class="lamp-glow"></div>
+          <div class="decor lamp">
+            <svg viewBox="0 0 100 150">
+              <ellipse cx="38" cy="140" rx="30" ry="7" fill="#26262c"/>
+              <path d="M38 138V96L62 52" fill="none" stroke="#3a3a42" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M44 20l44 20-12 26-44-20z" fill="#2f4a3a" stroke="#3a3a42" stroke-width="3"/>
+              <ellipse class="bulb" cx="70" cy="58" rx="9" ry="6" fill="#ffd9a0" transform="rotate(25 70 58)"/>
+            </svg>
+          </div>
+        </div>
+        <!-- the laptop opens my projects -->
+        <button class="obj laptop" data-go="#projects" aria-label="Laptop: open my projects">
+          <svg viewBox="0 0 300 200" aria-hidden="true">
+            <rect x="40" y="8" width="220" height="136" rx="9" fill="#18181c" stroke="#3a3a42" stroke-width="3"/>
+            <rect x="50" y="18" width="200" height="116" rx="3" fill="#2a1a0c"/>
+            <rect x="50" y="18" width="200" height="116" rx="3" fill="#f0b45a" opacity=".32"/>
+            <g fill="#f6dba6" opacity=".85">
+              <rect x="64" y="34" width="70" height="6"/><rect x="74" y="48" width="100" height="6"/>
+              <rect x="74" y="62" width="60" height="6"/><rect x="64" y="76" width="110" height="6"/>
+              <rect x="74" y="90" width="80" height="6"/><rect x="64" y="104" width="50" height="6"/>
+            </g>
+            <path d="M10 152h280l-16 32H26z" fill="#2b2b32" stroke="#3a3a42" stroke-width="3"/>
+            <rect x="120" y="160" width="60" height="10" rx="4" fill="#1b1b20"/>
+          </svg>
+          <span class="tag">Projects</span>
+        </button>
+        <!-- the notebook opens the about page -->
+        <button class="obj notebook" data-go="#about" aria-label="Notebook: read about me">
+          <svg viewBox="0 0 260 180" aria-hidden="true">
+            <rect x="6" y="6" width="248" height="168" rx="5" fill="#efe5c9" stroke="#b9a97f" stroke-width="3"/>
+            <path d="M130 6v168" stroke="#b9a97f" stroke-width="3"/>
+            <g stroke="#b9a97f" stroke-width="2">
+              <path d="M24 44h92M24 64h92M24 84h92M24 104h92M24 124h92M144 44h92M144 64h92M144 84h92M144 104h92"/>
+            </g>
+            <text x="24" y="34" font-family="Courier New,monospace" font-size="13" font-weight="700" fill="#8c1d18">CASE NOTES</text>
+            <path d="M150 140l80-36" stroke="#b3151a" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span class="tag">About</span>
+        </button>
+        <!-- the phone opens the contact form -->
+        <button class="obj phone" data-go="#contact" aria-label="Phone: contact me">
+          <svg viewBox="0 0 100 190" aria-hidden="true">
+            <rect x="4" y="4" width="92" height="182" rx="14" fill="#17171b" stroke="#3a3a42" stroke-width="3"/>
+            <rect x="12" y="20" width="76" height="150" rx="6" fill="#142230"/>
+            <rect x="18" y="32" width="64" height="26" rx="6" fill="#f0b45a"/>
+            <rect x="18" y="66" width="46" height="18" rx="6" fill="#3d5a73"/>
+            <rect x="18" y="92" width="58" height="18" rx="6" fill="#3d5a73"/>
+            <circle cx="50" cy="178" r="3" fill="#3a3a42"/>
+          </svg>
+          <span class="tag">Contact</span>
+        </button>
+      </div>
+      <div class="intro">
+        <h1 id="homeTitle">Hi, I'm Mariam Barakat</h1>
+      </div>
+      <p class="hint">
+        <span class="hint-mouse">Move the flashlight to look around, click an object to open it</span>
+        <span class="hint-touch">Tap an object to open it</span>
+      </p>
+      <a class="skip" href="#menu">Skip the scene &rarr; simple menu</a>
+    </section>
+    <!-- ============ SIMPLE MENU (for anyone who wants to skip the scene) ============ -->
+    <section id="view-menu" class="view" data-view="menu" hidden aria-labelledby="menuTitle">
+      <div class="wrap narrow">
+        <a class="back" href="#home">&larr; Back to the desk</a>
+        <!-- tabindex="-1" lets script.js move focus here without adding it to the tab order (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex) -->
+        <h1 id="menuTitle" tabindex="-1">Menu</h1>
+        <ul class="menu-list">
+          <li><a href="#projects">Projects <span>my four Communications Lab projects</span></a></li>
+          <li><a href="#about">About <span>who I am and what I use</span></a></li>
+          <li><a href="#contact">Contact <span>send me a message</span></a></li>
+          <li><a href="#home">The desk <span>back to the flashlight scene</span></a></li>
+        </ul>
+      </div>
+    </section>
+    <!-- ============ PROJECTS: the film strip ============ -->
+    <section id="view-projects" class="view" data-view="projects" hidden aria-labelledby="projectsTitle">
+      <div class="wrap">
+        <div class="viewhead">
+          <a class="back" href="#home">&larr; Back to the desk</a>
+          <h1 id="projectsTitle" tabindex="-1">Projects</h1>
+          <p class="kicker">Four Communications Lab projects, in the order I made them</p>
+        </div>
+        <div class="strip-layout">
+          <div class="strip-left">
+            <div class="film-row">
+              <button class="arrow" id="prevProj" aria-label="Previous project">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="film" id="film">
+                <div class="perf"></div>
+                <div class="screen" id="filmScreen"></div>
+                <div class="perf"></div>
+              </div>
+              <button class="arrow" id="nextProj" aria-label="Next project">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="thumbs" id="thumbs"></div>
+          </div>
+          <!-- the sign-post with the details of the selected project (script.js fills it in) -->
+          <!-- aside is for side content, aria-live tells screen readers to announce changes (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/aside, https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live) -->
+          <aside class="sign" id="sign" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+    <!-- ============ ONE PROJECT: the case file ============ -->
+    <section id="view-project" class="view" data-view="project" hidden aria-labelledby="detailTitle">
+      <div class="wrap" id="detail"></div>
+    </section>
+    <!-- ============ ABOUT ============ -->
+    <section id="view-about" class="view" data-view="about" hidden aria-labelledby="aboutTitle">
+      <div class="wrap mid">
+        <div class="about-left">
+          <a class="back" href="#home">&larr; Back to the desk</a>
+          <h1 id="aboutTitle" tabindex="-1">About me</h1>
+          <div class="about-row">
+            <!-- figure holds an image with a caption in figcaption (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figure) -->
+            <figure class="polaroid">
+              <img src="assets/about-portrait.jpg" alt="Illustrated portrait of Mariam in a dark hijab">
+              <figcaption>Mariam Barakat</figcaption>
+            </figure>
+            <div class="bio">
+              <p>I'm from Bahrain, and I'm a student at NYU Abu Dhabi studying Computer Science and Interactive Media.</p>
+              <p>A lot of what I do is making things with my hands. I make mixed media art, I like carpentry, and I crochet and draw whenever I get the chance.</p>
+              <p>I also write and I read a lot. I like animals, I skateboard, and I really like sleeping.</p>
+              <p>If you want to work on something together or just say hi, the contact page is the best way to reach me.</p>
+            </div>
+          </div>
+          <h2>What I use</h2>
+          <ul class="notes" id="skills"></ul>
+        </div>
+      </div>
+      <p class="foot">&copy; 2026 Mariam Barakat</p>
+    </section>
+    <!-- ============ CONTACT: a pin board like the one in The Heist ============ -->
+    <section id="view-contact" class="view" data-view="contact" hidden aria-labelledby="contactTitle">
+      <div class="wrap">
+        <a class="back" href="#home">&larr; Back to the desk</a>
+        <!-- the cork board. the letter and the link notes are pinned to it and script.js draws red string between the pins -->
+        <div class="board" id="board">
+          <svg class="strings" id="strings" aria-hidden="true"></svg>
+          <!-- the contact "letter". sending opens the visitor's email app -->
+          <div class="letter" id="contact">
+            <i class="pin"></i>
+            <h1 id="contactTitle" tabindex="-1">Contact</h1>
+            <p>Want to talk about a project, a collaboration or just say hi? Write me a note.</p>
+            <!-- the form, label and textarea tags (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea) -->
+            <!-- required and autocomplete on the inputs, and type="email" checks for a real email (https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/email) -->
+            <form id="form">
+              <label for="fName">Name</label>
+              <input id="fName" name="name" type="text" autocomplete="name" required>
+              <label for="fEmail">Email</label>
+              <input id="fEmail" name="email" type="email" autocomplete="email" required>
+              <label for="fMsg">Message</label>
+              <textarea id="fMsg" name="message" rows="5" required></textarea>
+              <button class="btn" type="submit">Send</button>
+            </form>
+          </div>
+          <!-- one note for each link (script.js fills this in) -->
+          <div class="notes-col" id="socials"></div>
+        </div>
+      </div>
+      <p class="foot">&copy; 2026 Mariam Barakat</p>
+    </section>
+  </main>
+  <!-- small pop-up message (used by the secrets and the contact form) -->
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

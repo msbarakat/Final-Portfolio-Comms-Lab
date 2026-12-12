@@ -1,0 +1,857 @@
+/* ============================================================
+   MARIAM BARAKAT PORTFOLIO: how this file is organised
+     1. basics (colors, fonts, top bar)
+     2. home: the desk, the flashlight and the objects
+     3. menu + projects (the film strip)
+     4. one project (the case file)
+     5. about + contact
+     6. phones and small screens
+   The look: a dark desk, a flashlight, typewriter labels and paper notes,
+   the same mood as my film and heist projects.
+   ============================================================ */
+/* ---------- 1. basics ---------- */
+/* css variables, so a color or font is changed in one place
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) */
+:root {
+  --ink: #0b0807;
+  --paper: #efe5c9;
+  --paper2: #d8cba8;
+  --red: #b3151a;
+  --glow: #f0b45a;
+  --line: rgba(239, 229, 201, 0.3);
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: "Courier New", Courier, monospace;
+  --bar: 72px; /* height of the top bar */
+}
+
+/* border-box means padding and borders are included in an element's width
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing) */
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth; /* smooth scrolling to the contact form (https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior) */
+}
+body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--serif); line-height: 1.55; }
+
+/* the hidden attribute has to win over the display rules below */
+/* an attribute selector matches elements that have that attribute (https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors) */
+[hidden] {
+  /* !important makes this rule win over other rules (https://developer.mozilla.org/en-US/docs/Web/CSS/important) */
+  display: none !important;
+}
+a { color: inherit; }
+button {
+  font: inherit;
+  color: inherit;
+  /* cursor changes the mouse pointer (https://developer.mozilla.org/en-US/docs/Web/CSS/cursor) */
+  cursor: pointer;
+}
+
+/* a clear outline when someone navigates with the keyboard
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible) */
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+
+/* headings that script.js focuses after a page change don't need an outline */
+h1[tabindex="-1"]:focus { outline: none; }
+
+/* the top bar sits on top of everything (position: fixed keeps it in place while scrolling)
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/position) */
+#top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--bar);
+  padding: 0 3vw;
+  display: flex;
+  /* align-items and justify-content line things up inside a flexbox (https://developer.mozilla.org/en-US/docs/Web/CSS/align-items, https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content) */
+  align-items: center;
+  justify-content: space-between;
+  /* z-index decides which element sits on top (https://developer.mozilla.org/en-US/docs/Web/CSS/z-index) */
+  z-index: 50;
+  background: rgba(11, 8, 7, 0.92);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.4s;
+}
+
+/* on the home scene the bar is see-through (script.js sets data-view on the body) */
+body[data-view="home"] #top { background: transparent; border-bottom-color: transparent; }
+#brand {
+  padding: 8px 16px;
+  text-decoration: none;
+  /* text-transform changes the letter case, letter-spacing spreads the letters out (https://developer.mozilla.org/en-US/docs/Web/CSS/text-transform, https://developer.mozilla.org/en-US/docs/Web/CSS/letter-spacing) */
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1.5px solid var(--line);
+  transition: background 0.25s, color 0.25s;
+}
+#brand:hover { background: var(--paper); color: var(--ink); }
+#nav {
+  display: flex;
+  /* gap is the space between flex or grid items (https://developer.mozilla.org/en-US/docs/Web/CSS/gap) */
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1.5px solid var(--line);
+}
+#nav a {
+  padding: 8px 16px;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  border-bottom: 2px solid transparent;
+  transition: background 0.25s, color 0.25s;
+}
+#nav a:hover { background: rgba(239, 229, 201, 0.14); }
+
+/* the link of the page you are on (script.js sets aria-current) */
+#nav a[aria-current="page"] { border-bottom-color: var(--glow); color: var(--glow); }
+
+/* every page fades in when it appears (https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes) */
+.view { min-height: 100vh; padding-top: var(--bar); animation: fadeIn 0.55s ease both; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the content column. min() picks the smaller value, so it is 92% of the screen on small screens
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/min) */
+.wrap { width: min(1240px, 92vw); margin: 0 auto; padding: 36px 0 96px; }
+.wrap.narrow { width: min(720px, 92vw); }
+h1, h2 { font-weight: 700; line-height: 1.1; }
+
+/* clamp(min, ideal, max) makes text grow with the screen but never get too small or too big
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/clamp) */
+.viewhead h1, .about-left h1, .wrap.narrow h1 { margin: 0; font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+h2 { margin: 44px 0 16px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.kicker { margin: 10px 0 0; font-family: var(--mono); font-size: 14px; letter-spacing: 0.1em; color: var(--paper2); }
+
+/* the typewriter style buttons used on the paper cards */
+.btn {
+  display: inline-block;
+  padding: 14px 24px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-decoration: none;
+  background: #2a1f16;
+  color: var(--paper);
+  border: 2px solid #2a1f16;
+  transition: background 0.25s, color 0.25s;
+}
+.btn:hover { background: transparent; color: #2a1f16; }
+
+/* the small pop-up message at the bottom */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 80;
+  max-width: min(520px, 90vw);
+  padding: 14px 20px;
+  background: var(--paper);
+  color: #2a1f16;
+  font-family: var(--mono);
+  font-size: 14px;
+  transform: translate(-50%, 30px);
+  opacity: 0;
+  /* pointer-events: none lets clicks go through this element (https://developer.mozilla.org/en-US/docs/Web/CSS/pointer-events) */
+  pointer-events: none;
+  transition: opacity 0.35s, transform 0.35s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+
+/* ---------- 2. HOME: the desk, the flashlight, the objects ---------- */
+#view-home {
+  position: relative;
+  height: 100vh;
+  height: 100svh; /* svh = the screen height without the phone's address bar (https://developer.mozilla.org/en-US/docs/Web/CSS/length#svh) */
+  min-height: 560px;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+/* the wooden desk: a brown gradient plus thin vertical lines for the grain
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/repeating-linear-gradient) */
+.desk-bg {
+  position: absolute;
+  inset: 0; /* shorthand for top, right, bottom, left: 0 (https://developer.mozilla.org/en-US/docs/Web/CSS/inset) */
+  background:
+  repeating-linear-gradient(90deg, rgba(255, 235, 200, 0.05) 0 2px, transparent 2px 11px),
+  linear-gradient(180deg, #4a2d1a 0%, #2a1a10 100%);
+}
+
+/* the dark layer on top of the desk. the hole in the middle is the flashlight.
+   --x and --y follow the mouse, script.js sets them
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient) */
+.beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* clicks go through it */
+  background: radial-gradient(
+  circle var(--r, 22vmax) at var(--x, 50%) var(--y, 58%),
+  rgba(255, 214, 150, 0.16) 0%,
+  rgba(0, 0, 0, 0) 28%,
+  rgba(0, 0, 0, 0.55) 60%,
+  rgba(0, 0, 0, 0.93) 100%
+  );
+}
+.objs { position: absolute; inset: 0; }
+
+/* everything on the desk. --lit (0 to 1) says how much the flashlight is shining on it,
+   script.js updates it. brightness() makes the object darker or brighter
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/brightness) */
+.objs .obj, .objs .decor {
+  position: absolute;
+  --lit: 0.3;
+  filter: brightness(calc(0.28 + 0.95 * var(--lit)));
+  transition: filter 0.3s, transform 0.3s;
+}
+.obj { padding: 0; background: none; border: 0; }
+.obj svg, .decor { display: block; width: 100%; height: auto; }
+
+/* hovering or tabbing to an object lights it up fully and lifts it
+   (!important is needed because script.js sets --lit directly on the element) */
+.obj:hover, .obj:focus-visible {
+  --lit: 1 !important;
+  /* translateY moves an element up or down, scale makes it bigger (https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/translateY, https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/scale) */
+  transform: translateY(-8px) scale(1.04);
+  outline: none;
+}
+
+/* the tea cup and the polaroid don't lift or grow on hover (the tea cup only wiggles, see below) */
+.mug:hover, .mug:focus-visible, .snap:hover, .snap:focus-visible { transform: none; }
+
+/* the "rotate" property tilts an element without touching transform, so the hover lift still works
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/rotate)
+   the vw sizes make the desk scale with the window */
+.laptop { left: 9vw; top: 40%; width: min(34vw, 520px); }
+.notebook { left: 48vw; top: 60%; width: min(22vw, 330px); rotate: -4deg; }
+.phone { right: 11vw; top: 44%; width: min(9vw, 130px); rotate: 6deg; }
+.mug { left: 42vw; top: 40%; width: min(7vw, 100px); }
+.snap { right: 28vw; top: 30%; width: min(8vw, 120px); rotate: 9deg; }
+
+/* the label that appears when you hover an object */
+.tag {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translate(-50%, 100%);
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.obj:hover .tag, .obj:focus-visible .tag { opacity: 1; }
+
+/* the name and the line under it. z-index keeps them above the dark layer */
+.intro {
+  position: absolute;
+  left: 5vw;
+  top: calc(var(--bar) + 5vh);
+  z-index: 5;
+  max-width: min(620px, 70vw);
+  pointer-events: none;
+  /* text-shadow puts a glow behind text (https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow) */
+  text-shadow: 0 2px 18px #000, 0 0 40px #000;
+}
+.intro h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.04; color: var(--paper); }
+.intro p {
+  margin: 14px 0 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+  /* font-style: italic slants the text (https://developer.mozilla.org/en-US/docs/Web/CSS/font-style) */
+  font-style: italic;
+  color: var(--paper2);
+}
+.hint, .skip {
+  position: absolute;
+  bottom: 3.5vh;
+  z-index: 5;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.hint { left: 5vw; max-width: 55vw; color: var(--paper2); text-shadow: 0 1px 10px #000; }
+.hint-touch { display: none; }
+.skip {
+  right: 5vw;
+  padding: 10px 16px;
+  text-decoration: none;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1.5px solid var(--paper);
+  transition: background 0.25s, color 0.25s;
+}
+.skip:hover { background: var(--paper); color: var(--ink); }
+
+/* touch screens have no mouse, so there is no flashlight: the objects just glow gently instead.
+   (hover: none) matches devices that can't hover (https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover) */
+@media (hover: none) {
+  .beam { display: none; }
+  .objs .obj, .objs .decor { --lit: 0.75; }
+  .obj { animation: glow 3.2s ease-in-out infinite; }
+  .notebook { animation-delay: 0.8s; }
+  .phone { animation-delay: 1.6s; }
+  .tag { opacity: 1; }
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
+}
+@keyframes glow {
+  50% { filter: brightness(1.3); }
+}
+
+/* people who ask their device for less motion get no animation
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* ---------- the desk lamp (home) ----------
+   the glow sits above the dark layer, so the lamp is always faintly lit. every ~11 seconds it flickers
+   a few times (@keyframes https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes,
+   radial-gradient https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient) */
+.lamp-spot { position: absolute; right: 7vw; top: 14%; width: min(8vw, 120px); }
+.lamp-spot .decor.lamp { position: relative; }
+.lamp-glow {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 26vw;
+  height: 26vw;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 200, 120, 0.24) 0%, rgba(255, 200, 120, 0) 65%);
+  animation: flicker 11s infinite;
+}
+.lamp .bulb { animation: flicker 11s infinite; }
+@keyframes flicker {
+  0%, 88%, 100% { opacity: 1; }
+  89% { opacity: 0.25; }
+  90% { opacity: 1; }
+  92% { opacity: 0.1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 0.2; }
+  96% { opacity: 1; }
+}
+
+
+/* ---------- a hidden little wiggle ----------
+   hover the tea cup or the polaroid and, after a couple of seconds, it gives two small wiggles.
+   the delay (the 2s) is what makes it easy to miss. it uses the "rotate" property
+   (animation-delay https://developer.mozilla.org/en-US/docs/Web/CSS/animation-delay) */
+@media (hover: hover) {
+  .mug:hover { animation: wiggle 0.6s ease-in-out 2s 2; }
+
+  /* the polaroid is already tilted 9deg, so it wiggles around that angle */
+  .snap:hover { animation: wiggle-snap 0.6s ease-in-out 2s 2; }
+}
+@keyframes wiggle-snap {
+  0%, 100% { rotate: 9deg; }
+  25% { rotate: 4deg; }
+  75% { rotate: 14deg; }
+}
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -5deg; }
+  75% { rotate: 5deg; }
+}
+
+
+/* ---------- 3. MENU + PROJECTS ---------- */
+.menu-list { margin: 36px 0 0; padding: 0; list-style: none; }
+.menu-list a {
+  display: flex;
+  /* flex-wrap lets items drop to the next line when there isn't room (https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap) */
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 22px 4px;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: padding 0.25s, color 0.25s;
+}
+.menu-list a:hover { padding-left: 18px; color: var(--glow); }
+.menu-list span { font-family: var(--mono); font-size: 14px; font-weight: 400; color: var(--paper2); }
+
+/* two columns: the film strip, and the sign-post. fr units share the free space
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout) */
+.strip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 40px;
+  margin-top: 30px;
+  align-items: start;
+}
+.film-row { display: flex; gap: 14px; align-items: center; }
+.arrow {
+  /* flex: none stops this item from growing or shrinking (https://developer.mozilla.org/en-US/docs/Web/CSS/flex) */
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  /* place-items: center centres the content of a grid cell (https://developer.mozilla.org/en-US/docs/Web/CSS/place-items) */
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--line);
+  /* border-radius rounds the corners, 50% makes a circle (https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius) */
+  border-radius: 50%;
+  transition: background 0.25s, color 0.25s;
+}
+.arrow:hover { background: var(--paper); color: var(--ink); }
+
+/* the film frame: a dark strip with a row of holes above and below (the .perf bars) */
+.film {
+  flex: 1;
+  min-width: 0;
+  background: #050303;
+  border: 2px solid #2a201a;
+  /* box-shadow draws a shadow behind an element (https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow) */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.perf {
+  height: 20px;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(239, 229, 201, 0.85) 8px 20px, transparent 20px 34px) center / 100% 9px no-repeat;
+}
+
+/* aspect-ratio keeps every poster the same 4:3 shape (https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio) */
+.screen { aspect-ratio: 4 / 3; overflow: hidden; }
+.screen svg { display: block; width: 100%; height: 100%; }
+
+/* script.js adds .swap for a moment so the poster fades when you change project */
+.screen.swap svg { animation: fadeIn 0.45s ease both; }
+.thumbs { display: flex; gap: 14px; margin: 20px 0 0 66px; }
+.thumb {
+  width: 112px;
+  padding: 0;
+  background: #000;
+  border: 2px solid var(--line);
+  opacity: 0.55;
+  transition: opacity 0.25s, border-color 0.25s;
+}
+.thumb:hover { opacity: 0.9; }
+
+/* the selected project has a thick light border */
+.thumb[aria-current="true"] { border: 4px solid var(--paper); opacity: 1; }
+.thumb svg { display: block; width: 100%; height: auto; }
+
+/* the paper sign-post. ::before draws the red pin at the top
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/::before) */
+.sign, .casefile, .letter {
+  position: relative;
+  background: var(--paper);
+  color: #2a1f16;
+  box-shadow: 8px 12px 0 rgba(0, 0, 0, 0.45);
+}
+.sign::before, .casefile::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3151a 60%, #5a0a0d);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+}
+.sign { padding: 34px 30px 30px; }
+.sign .num, .casefile .num { margin: 0; font-family: var(--mono); font-size: 13px; letter-spacing: 0.2em; color: #8c1d18; }
+.sign h2, .casefile h1 { margin: 6px 0 12px; font-size: 1.9rem; line-height: 1.1; }
+.sign p, .casefile p { margin: 0 0 6px; }
+
+/* the small typewriter labels (ROLE, WITH, TOOLS) */
+.lab {
+  margin: 18px 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #8c1d18;
+}
+.val { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chip { padding: 3px 12px; font-family: var(--mono); font-size: 13px; border: 1.5px solid #2a1f16; border-radius: 999px; }
+.sign .btn, .casefile .btn { margin-top: 22px; width: 100%; }
+
+
+/* ---------- 4. ONE PROJECT: the case file ---------- */
+.back {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: var(--paper2);
+}
+.back:hover { color: var(--glow); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 44px; align-items: start; }
+.detail-title { margin: 0 0 20px; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.05; }
+.detail-media .film { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.casefile { padding: 34px 30px 30px; }
+
+/* the red stamp in the corner, tilted with rotate */
+.stamp {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  padding: 2px 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--red);
+  border: 3px solid var(--red);
+  rotate: -6deg;
+}
+.steps {
+  display: grid;
+  /* repeat(3, ...) means three columns of the same size (https://developer.mozilla.org/en-US/docs/Web/CSS/repeat) */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step { padding: 24px; background: rgba(239, 229, 201, 0.05); border: 1px solid var(--line); }
+.step .n { font-family: var(--mono); font-size: 13px; letter-spacing: 0.2em; color: var(--glow); }
+.step h3 { margin: 8px 0 8px; font-size: 1.3rem; }
+.step p { margin: 0; color: var(--paper2); }
+.pn { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; }
+.pn a {
+  padding: 14px 24px;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  border: 2px solid var(--paper);
+  transition: background 0.25s, color 0.25s;
+}
+.pn a:hover { background: var(--paper); color: var(--ink); }
+
+
+/* ---------- 5. ABOUT + CONTACT ---------- */
+.about-row { display: flex; gap: 40px; align-items: flex-start; margin-top: 32px; }
+
+/* the polaroid, tilted */
+.polaroid {
+  flex: none;
+  width: 250px;
+  margin: 0;
+  padding: 14px 14px 46px;
+  background: var(--paper);
+  color: #2a1f16;
+  rotate: -3deg;
+  box-shadow: 8px 12px 0 rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3151a 60%, #5a0a0d);
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  /* object-fit: cover crops an image to fill its box without squashing it (https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit) */
+  object-fit: cover;
+}
+.polaroid figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.bio p { margin: 0 0 20px; font-size: clamp(1.2rem, 1.9vw, 1.45rem); line-height: 1.5; }
+
+/* sticky notes for the tools and skills */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  padding: 18px 18px 20px;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.4;
+  color: #2a1f16;
+  background: var(--paper);
+  box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.4);
+}
+.notes li b { display: block; margin-bottom: 4px; font-size: 16px; }
+
+/* every other note is tilted the other way (:nth-child https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child) */
+.notes li:nth-child(odd) { rotate: -1.6deg; }
+.notes li:nth-child(even) { rotate: 1.4deg; background: #e3d4a6; }
+
+/* the contact letter, pinned to the board */
+.letter { padding: 36px 32px 30px; rotate: 0.8deg; }
+.letter h1 { margin: 0 0 8px; font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+.letter p { margin: 0 0 16px; }
+.letter label {
+  display: block;
+  margin: 14px 0 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8c1d18;
+}
+.letter input, .letter textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 2px;
+  font: inherit;
+  color: #2a1f16;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid #8a7a5a;
+  border-radius: 0;
+  /* resize says which way the visitor can drag the corner of the box (https://developer.mozilla.org/en-US/docs/Web/CSS/resize) */
+  resize: vertical;
+}
+.letter input:focus, .letter textarea:focus { outline: none; border-bottom-color: var(--red); }
+.letter .btn { margin-top: 22px; width: 100%; }
+
+/* the contact pin board: cork with the letter and the link notes pinned to it
+   (grid https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-columns) */
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 64px;
+  margin-top: 20px;
+  padding: 64px 52px 52px;
+  background:
+    radial-gradient(rgba(60, 30, 10, 0.28) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    #a8733f;
+  border: 12px solid #2a1a10;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 0, 0, 0.35);
+}
+
+/* the red string. script.js draws the lines between the pins */
+.strings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.4));
+}
+.strings path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.board .letter, .board .note { z-index: 1; }
+
+/* a pin you can measure: script.js ties the string to it */
+.pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7a6e, #b3151a 60%, #5a0a0d);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+}
+.notes-col { display: flex; flex-direction: column; justify-content: space-around; gap: 56px; padding: 10px 0; }
+.note {
+  position: relative;
+  display: block;
+  padding: 28px 22px 20px;
+  background: #f3e8c4;
+  color: #2a1f16;
+  text-decoration: none;
+  box-shadow: 6px 9px 0 rgba(0, 0, 0, 0.35);
+  transition: translate 0.2s;
+}
+.note:nth-child(odd) { rotate: -2deg; }
+.note:nth-child(even) { rotate: 1.6deg; background: #e8dcb0; }
+.note:hover, .note:focus-visible { translate: 0 -4px; outline: none; }
+.note b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8c1d18;
+}
+.note span {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.note:hover span { color: var(--red); }
+.foot { margin: 0; padding: 0 0 40px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--paper2); }
+
+
+/* ---------- 6. TABLETS AND PHONES ---------- */
+/* media queries change the layout depending on the screen width
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries) */
+@media (max-width: 1000px) {
+  .strip-layout, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: minmax(0, 1fr); gap: 52px; padding: 56px 28px 40px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .thumbs { margin-left: 0; justify-content: center; }
+}
+@media (max-width: 700px) {
+  :root { --bar: 60px; }
+
+  /* on phones the three links become a tab bar at the bottom, easy to reach with a thumb */
+  #nav {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 0;
+    background: rgba(11, 8, 7, 0.96);
+    border: 0;
+    border-top: 1.5px solid var(--line);
+    z-index: 60;
+  }
+  #nav a {
+    flex: 1;
+    padding: 18px 4px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    border-bottom: 0;
+    border-top: 3px solid transparent;
+  }
+  #nav a[aria-current="page"] { border-top-color: var(--glow); }
+  .view {
+    padding-bottom: 64px; /* so the tab bar doesn't cover the end of the page */
+  }
+  #brand { font-size: 13px; padding: 6px 12px; }
+
+  /* the objects move to fit a tall, narrow screen */
+  #view-home { padding-bottom: 0; }
+  .intro { max-width: 88vw; }
+  .lamp-spot { right: 6vw; top: 15%; width: 16vw; }
+  .lamp-glow { width: 60vw; height: 60vw; }
+  .laptop { left: 5vw; top: 32%; width: 58vw; }
+  .snap { right: 6vw; top: 30%; width: 20vw; }
+  .notebook { left: auto; right: 5vw; top: 47%; width: 44vw; }
+  .phone { left: 8vw; right: auto; top: 56%; width: 20vw; }
+  .mug { left: auto; right: 12vw; top: 66%; width: 16vw; }
+  .hint { left: 5vw; right: 5vw; max-width: none; bottom: 132px; }
+  .skip { left: 5vw; right: auto; bottom: 84px; font-size: 12px; }
+  .arrow { width: 40px; height: 40px; }
+  .film-row { gap: 8px; }
+  .thumb { width: 21vw; }
+  .about-row { flex-direction: column; gap: 28px; }
+  .polaroid { width: 200px; }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+  .pn { flex-direction: column; }
+  .letter { padding: 34px 22px 26px; }
+}
+
+/* keeps the stamp clear of the text below it */
+.casefile .num { margin-bottom: 26px; }
+
+/* the About page is one column now */
+.wrap.mid { width: min(920px, 92vw); }
+
+/* secret 1: the tea cup. the tea shrinks with every sip (script.js changes data-level)
+   transform-box makes the scale happen around the ellipse's own centre
+   (https://developer.mozilla.org/en-US/docs/Web/CSS/transform-box) */
+.tea { transform-box: fill-box; transform-origin: center; transition: transform 0.5s, opacity 0.5s; }
+.mug[data-level="2"] .tea { transform: scaleY(0.7); }
+.mug[data-level="1"] .tea { transform: scale(0.85, 0.4); }
+.mug[data-level="0"] .tea { opacity: 0; }
+.mug[data-level="0"] .steam { opacity: 0; }
+.steam { transition: opacity 0.5s; }
+
+/* a sip sends the steam up (script.js adds .puff for a second) */
+.mug.puff .steam { animation: puff 1s ease-out; }
+@keyframes puff {
+  50% { transform: translateY(-14px) scale(1.2); opacity: 0.2; }
+}
+
+/* secret 2: the polaroid shows one picture at a time (script.js changes data-shot) */
+.snap .shot { display: none; }
+.snap[data-shot="0"] .s0, .snap[data-shot="1"] .s1, .snap[data-shot="2"] .s2, .snap[data-shot="3"] .s3, .snap[data-shot="4"] .s4, .snap[data-shot="5"] .s5 {
+  display: inline;
+}
+
+/* the radio sits in the middle of the top bar */
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1.5px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.radio button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  transition: background 0.25s, color 0.25s;
+}
+.radio button:hover { background: var(--paper); color: var(--ink); }
+
+/* only one of the play and pause icons shows (script.js adds .playing to the radio) */
+.radio .i-pause, .radio.playing .i-play { display: none; }
+.radio.playing .i-pause { display: block; }
+
+/* four little bars that bounce while the music plays (https://developer.mozilla.org/en-US/docs/Web/CSS/animation) */
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+.eq i { width: 3px; height: 4px; background: var(--glow); }
+.radio.playing .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+.radio.playing .eq i:nth-child(2) { animation-delay: 0.2s; }
+.radio.playing .eq i:nth-child(3) { animation-delay: 0.4s; }
+.radio.playing .eq i:nth-child(4) { animation-delay: 0.1s; }
+@keyframes eq {
+  to { height: 18px; }
+}
+@media (max-width: 700px) {
+  #radioLabel, .eq { display: none; }
+}
